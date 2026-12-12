@@ -26,7 +26,9 @@ export type Hours = number;
 export type ClockPreview = {
   hour24: number;
   minute: number;
-  source: "minuteHand" | "hourHand" | "minuteWheel" | "hourWheel";
+  /** Continuous (unwrapped) hours-drum position, used by the sync animation. */
+  hourDrum?: number;
+  source: "minuteHand" | "hourHand" | "minuteWheel" | "hourWheel" | "sync";
 };
 
 // HELPERS
