@@ -10,13 +10,11 @@ interface ClockHandsProps {
   activeHand: ActiveHand;
   setIsHoveringHand: (value: boolean) => void;
   handlePointerDown: (hand: HandType, e: React.PointerEvent<SVGElement>) => void;
-  handlePointerMove: (e: React.PointerEvent<SVGSVGElement>) => void;
-  handlePointerUp: (e: React.PointerEvent<SVGSVGElement>) => void;
 }
 
 // --- High Performance Static Layout Tokens ---
-const HOVER_PM_CLASSES = "media-[hover:hover]:group-hover:stroke-amber-500 media-[hover:hover]:group-hover:drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]";
-const HOVER_AM_CLASSES = "media-[hover:hover]:group-hover:stroke-indigo-600 media-[hover:hover]:group-hover:drop-shadow-[0_0_8px_rgba(79,70,229,0.4)]";
+const HOVER_PM_CLASSES = "group-hover:stroke-amber-500 group-hover:drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]";
+const HOVER_AM_CLASSES = "group-hover:stroke-indigo-600 group-hover:drop-shadow-[0_0_8px_rgba(79,70,229,0.4)]";
 
 export default function ClockHands({
   hourDeg,
@@ -24,20 +22,12 @@ export default function ClockHands({
   activeHand,
   setIsHoveringHand,
   handlePointerDown,
-  handlePointerMove,
-  handlePointerUp,
 }: ClockHandsProps) {
   const { themeClasses, mainColor, isDark } = useTheme();
   const { activeArrowColor, hourArrowColor, minuteArrowColor } = themeClasses;
 
   // Resolve active theme palette variant without dynamic template parsing execution steps
   const handHoverStyles = isDark ? HOVER_PM_CLASSES : HOVER_AM_CLASSES;
-
-  // Package matching event delegates for downstream generic layout spreads
-  const gestureDelegates = {
-    onPointerMove: handlePointerMove as unknown as (e: React.PointerEvent<SVGSVGElement>) => void,
-    onPointerUp: handlePointerUp as unknown as (e: React.PointerEvent<SVGSVGElement>) => void,
-  };
 
   return (
     <>
@@ -63,7 +53,6 @@ export default function ClockHands({
         hoverClasses={handHoverStyles}
         setIsHoveringHand={setIsHoveringHand}
         handlePointerDown={handlePointerDown}
-        {...gestureDelegates}
       />
 
       {/* Minute Hand Controller */}
@@ -79,7 +68,6 @@ export default function ClockHands({
         hoverClasses={handHoverStyles}
         setIsHoveringHand={setIsHoveringHand}
         handlePointerDown={handlePointerDown}
-        {...gestureDelegates}
       />
     </>
   );

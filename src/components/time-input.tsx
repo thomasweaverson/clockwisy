@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTheme } from "../theme/use-theme";
 import { clockAudio } from "../utils/clock-audio";
 import type { Hours, Minutes } from "../utils/clock-math";
@@ -29,10 +29,14 @@ export default function TimeInput({
   const amPmFlagTextSizeClassName = viewportWidth > BREAK_POINT ? "text-3xl" : "text-lg";
   const amPmFlagRightPositionClassName = viewportWidth > BREAK_POINT ? "right-8" : "right-2";
 
+  // Drafts let the user temporarily clear/type partial values without ever
+  // storing an invalid (non-numeric) time in the shared state.
+  const [hoursDraft, setHoursDraft] = useState<string | null>(null);
+  const [minutesDraft, setMinutesDraft] = useState<string | null>(null);
+
   const formatNumber = (num: number): string => num.toString().padStart(2, "0");
 
   const getDisplayHours = (): string => {
-    if (typeof hours !== "number") { return ""; }
     if (!isAmPm) { return formatNumber(hours); }
 
     const displayHours = hours % 12 === 0 ? 12 : hours % 12;
@@ -43,6 +47,8 @@ export default function TimeInput({
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") { return; }
 
     e.preventDefault();
+    setHoursDraft(null);
+    setMinutesDraft(null);
     const isUp = e.key === "ArrowUp";
 
     if (type === "hours") {
@@ -74,11 +80,14 @@ export default function TimeInput({
   const handleHourInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value.replace(/\D/g, "");
     if (rawValue === "") {
-      onChangeTime("" as unknown as Hours, minutes);
+      setHoursDraft("");
       return;
     }
 
-    let val = parseInt(rawValue.slice(-2), 10);
+    const draft = rawValue.slice(-2);
+    setHoursDraft(draft);
+
+    let val = parseInt(draft, 10);
 
     if (isAmPm) {
       // Limit input for 12-hour format (from 1 to 12)
@@ -105,11 +114,14 @@ export default function TimeInput({
   const handleMinuteInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value.replace(/\D/g, "");
     if (rawValue === "") {
-      onChangeTime(hours, "" as unknown as Minutes);
+      setMinutesDraft("");
       return;
     }
 
-    let val = parseInt(rawValue.slice(-2), 10);
+    const draft = rawValue.slice(-2);
+    setMinutesDraft(draft);
+
+    let val = parseInt(draft, 10);
     if (val > 59) { val = 59; }
 
     onChangeTime(hours, val as Minutes);
@@ -117,10 +129,12 @@ export default function TimeInput({
   };
 
   const handleBlur = () => {
-    const safeHours = (typeof hours === "number" ? hours : 0) as Hours;
-    const safeMinutes = (typeof minutes === "number" ? minutes : 0) as Minutes;
-    onChangeTime(safeHours, safeMinutes);
+    setHoursDraft(null);
+    setMinutesDraft(null);
   };
+
+  const hoursValue = hoursDraft !== null ? hoursDraft : getDisplayHours();
+  const minutesValue = minutesDraft !== null ? minutesDraft : formatNumber(minutes);
 
   return (
     <section
@@ -133,7 +147,7 @@ export default function TimeInput({
       <TimeInputField
         name="hours"
         label="Hours"
-        value={getDisplayHours()}
+        value={hoursValue}
         className={inputComplexStyle}
         onChange={handleHourInputChange}
         onKeyDown={(e) => handleKeyDown("hours", e)}
@@ -154,7 +168,7 @@ export default function TimeInput({
       <TimeInputField
         name="minutes"
         label="Minutes"
-        value={typeof minutes === "number" ? formatNumber(minutes) : ""}
+        value={minutesValue}
         className={inputComplexStyle}
         onChange={handleMinuteInputChange}
         onKeyDown={(e) => handleKeyDown("minutes", e)}

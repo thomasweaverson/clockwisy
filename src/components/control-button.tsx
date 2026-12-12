@@ -31,7 +31,7 @@ export default function ControlButton({
     ${textSizeClassNames} font-bold
     group flex items-center justify-center
     ${buttonSizeClassNames} rounded-xl
-    transition-all duration-400
+    transition-all duration-300
     cursor-pointer select-none
     active:scale-95
     focus-visible:outline-none focus-visible:ring-2

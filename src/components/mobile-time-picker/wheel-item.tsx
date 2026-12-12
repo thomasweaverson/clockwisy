@@ -12,7 +12,7 @@ interface WheelItemProps {
 // --- Compile-time Static Calculations ---
 const CENTER_OFFSET = Math.floor(VISIBLE_ITEMS / 2) * ITEM_HEIGHT;
 
-const SNAP_TRANSITION_CLASSES = "transition-transform duration-200 ease-out";
+const SNAP_TRANSITION_CLASSES = "transition-[transform,opacity] duration-200 ease-out";
 const ACTIVE_DRAG_CLASSES = "transition-none";
 
 export default function WheelItem({

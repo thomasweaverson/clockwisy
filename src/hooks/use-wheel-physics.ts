@@ -14,6 +14,7 @@ interface UseWheelPhysicsProps {
   onChange: (value: number, loopDelta: number) => void;
   onStartAnimating: () => boolean;
   onStopAnimating: () => void;
+  onContinuousChange?: (continuousIndex: number) => void;
 }
 
 export function useWheelPhysics({
@@ -23,6 +24,7 @@ export function useWheelPhysics({
   onChange,
   onStartAnimating,
   onStopAnimating,
+  onContinuousChange,
 }: UseWheelPhysicsProps) {
   // --- Input & Boundary Tracking Refs ---
   const startYRef = useRef(0);
@@ -38,12 +40,30 @@ export function useWheelPhysics({
   const [visualOffset, setVisualOffset] = useState(0);
   const [renderValue, setRenderValue] = useState(value);
   const [isSnapping, setIsSnapping] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   // Preserve mutable reference to incoming callback to prevent inertia loop tearing
   const onChangeRef = useRef(onChange);
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
+
+  const onContinuousChangeRef = useRef(onContinuousChange);
+  useEffect(() => {
+    onContinuousChangeRef.current = onContinuousChange;
+  }, [onContinuousChange]);
+
+  const onStopAnimatingRef = useRef(onStopAnimating);
+  useEffect(() => {
+    onStopAnimatingRef.current = onStopAnimating;
+  }, [onStopAnimating]);
+
+  // Continuous (unwrapped) position of the wheel in item units: integer part is
+  // the currently centered item, fraction is the in-between progress.
+  const emitContinuous = useCallback(() => {
+    const continuousIndex = scrollIndexRef.current - accumulatedOffsetRef.current / ITEM_HEIGHT;
+    onContinuousChangeRef.current?.(continuousIndex);
+  }, []);
 
   // Synchronize internal wheel track index with upstream model changes
   useEffect(() => {
@@ -53,6 +73,22 @@ export function useWheelPhysics({
     scrollIndexRef.current = currentLoop * max + value;
     setRenderValue(value);
   }, [value, max]);
+
+  // Cancel any pending animation frame when the wheel unmounts and release the
+  // shared "active wheel" lock so a stale preview cannot freeze the hands.
+  useEffect(() => {
+    return () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+
+      if (isAnimatingRef.current) {
+        isAnimatingRef.current = false;
+        onStopAnimatingRef.current();
+      }
+    };
+  }, []);
 
   /**
    * Evaluates indexing tracks and dispatches mathematically safe delta updates upstream
@@ -92,6 +128,7 @@ export function useWheelPhysics({
     setVisualOffset(0);
 
     isAnimatingRef.current = false;
+    setIsAnimating(false);
     onStopAnimating();
   }, [onStopAnimating]);
 
@@ -119,11 +156,12 @@ export function useWheelPhysics({
       }
 
       setVisualOffset(accumulatedOffsetRef.current);
+      emitContinuous();
       animationFrameRef.current = requestAnimationFrame(step);
     };
 
     animationFrameRef.current = requestAnimationFrame(step);
-  }, [snapToNearest, handleIndexChange]);
+  }, [snapToNearest, handleIndexChange, emitContinuous]);
 
   // --- Interaction Event Pipeline Handlers ---
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
@@ -140,11 +178,16 @@ export function useWheelPhysics({
 
     isDraggingRef.current = true;
     isAnimatingRef.current = true;
+    setIsAnimating(true);
     setIsSnapping(false);
     startYRef.current = e.clientY;
     lastTimestampRef.current = e.timeStamp;
     velocityRef.current = 0;
-  }, [onStartAnimating]);
+
+    // Publish the exact starting position so an anchor can be captured before
+    // any fractional movement happens.
+    emitContinuous();
+  }, [onStartAnimating, emitContinuous]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current) { return; }
@@ -169,7 +212,8 @@ export function useWheelPhysics({
     }
 
     setVisualOffset(accumulatedOffsetRef.current);
-  }, [handleIndexChange]);
+    emitContinuous();
+  }, [handleIndexChange, emitContinuous]);
 
   const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current) { return; }
@@ -187,6 +231,7 @@ export function useWheelPhysics({
     renderValue,
     visualOffset,
     isSnapping,
+    isAnimating,
     pointerHandlers: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,

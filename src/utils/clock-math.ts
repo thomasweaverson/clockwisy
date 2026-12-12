@@ -17,6 +17,18 @@ export type Degrees = number;
 export type Minutes = number;
 export type Hours = number;
 
+/**
+ * Continuous visual time used to keep the analog hands and the mobile wheels
+ * in sync. `hour24` is a fractional hour in the 0..24 range (already including
+ * the minute fraction when the minutes are being changed), `minute` is a
+ * fractional minute in the 0..60 range.
+ */
+export type ClockPreview = {
+  hour24: number;
+  minute: number;
+  source: "minuteHand" | "hourHand" | "minuteWheel" | "hourWheel";
+};
+
 // HELPERS
 
 // Converts minutes to degrees for the minute hand.

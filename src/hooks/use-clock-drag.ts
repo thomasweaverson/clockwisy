@@ -1,14 +1,25 @@
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { clockAudio } from "../utils/clock-audio";
 import {
   calculate24Hour,
   degreesToHours,
   degreesToHoveredHour,
-  degreesToMinutes,
   getAngleFromCoordinates,
   hoursToDegrees,
-  minutesToDegrees
+  minutesToDegrees,
+  type ClockPreview
 } from "../utils/clock-math";
+
+const MINUTES_PER_DAY = 24 * 60;
+
+const getShortestMinuteDelta = (target: number, base: number): number => {
+  const delta = (((target - base) % 60) + 60) % 60;
+  return delta > 30 ? delta - 60 : delta;
+};
+
+const normalizeMinutesOfDay = (total: number): number => {
+  return ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+};
 
 type ActiveHand = "hour" | "minute" | null;
 
@@ -19,6 +30,7 @@ type UseClockDragProps = {
   isHoveringHand: boolean;
   setHoveredHour: (hour: number | null) => void;
   onChangeTime: (hours: number, minutes: number) => void;
+  onPreview: (preview: ClockPreview | null) => void;
 };
 
 export const useClockDrag = ({
@@ -28,6 +40,7 @@ export const useClockDrag = ({
   isHoveringHand,
   setHoveredHour,
   onChangeTime,
+  onPreview,
 }: UseClockDragProps) => {
   const [activeHand, setActiveHand] = useState<ActiveHand>(null);
   const [localHourDeg, setLocalHourDeg] = useState<number | null>(null);
@@ -36,12 +49,42 @@ export const useClockDrag = ({
 
   const isAnimatingRef = useRef(false);
 
+  const animationFrameRef = useRef<number | null>(null);
+
+  // Continuous "minutes of the day" accumulated while dragging the minute
+  // hand. Using an accumulator avoids the rounding boundary (59.5 min) that
+  // made the hour jump one step too far right before/after 12 o'clock.
+  const minuteDragTotalRef = useRef<number | null>(null);
+  const minuteDragPrevRef = useRef<number | null>(null);
+
+  const onPreviewRef = useRef(onPreview);
+  useEffect(() => {
+    onPreviewRef.current = onPreview;
+  }, [onPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      onPreviewRef.current(null);
+    };
+  }, []);
+
   const isPm = hours >= 12;
   const minuteDeg = minutesToDegrees(minutes);
   const hourDeg = localHourDeg !== null ? localHourDeg : hoursToDegrees(hours, minutes, true);
 
   const animateHourHandTo = (targetDeg: number, currentDeg: number, onComplete?: () => void) => {
+    if (animationFrameRef.current !== null) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+
     isAnimatingRef.current = true;
+
+    const halfDayStart = hours >= 12 ? 12 : 0;
 
     let diff = targetDeg - currentDeg;
     if (diff > 180) { diff -= 360; }
@@ -57,10 +100,16 @@ export const useClockDrag = ({
       const nextDeg = currentDeg + diff * ease;
 
       setLocalHourDeg(nextDeg);
+      onPreview({
+        hour24: halfDayStart + ((nextDeg / 30) % 12),
+        minute: minutes,
+        source: "hourHand",
+      });
 
       if (progress < 1) {
-        requestAnimationFrame(step);
+        animationFrameRef.current = requestAnimationFrame(step);
       } else {
+        animationFrameRef.current = null;
         clockAudio.playClick();
 
         if (onComplete) {
@@ -70,10 +119,11 @@ export const useClockDrag = ({
         setLocalHourDeg(null);
 
         isAnimatingRef.current = false;
+        onPreview(null);
       }
     };
 
-    requestAnimationFrame(step);
+    animationFrameRef.current = requestAnimationFrame(step);
   };
 
   const handleSvgMouseMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -103,11 +153,6 @@ export const useClockDrag = ({
     const clickedHour = degreesToHoveredHour(currentAngle);
 
     const target24Hour = calculate24Hour(clickedHour, hours);
-    console.log({
-      clickedHour,
-      hours,
-      target24Hour,
-    });
     const currentHourDeg = hoursToDegrees(hours, minutes, true);
     const targetHourDeg = hoursToDegrees(target24Hour, minutes, true);
 
@@ -125,6 +170,8 @@ export const useClockDrag = ({
     setActiveHand(hand);
     setHoveredHour(null);
     wasDraggingRef.current = false;
+    minuteDragTotalRef.current = null;
+    minuteDragPrevRef.current = null;
     if (hand === "hour") { setLocalHourDeg(hoursToDegrees(hours, minutes, true)); }
   };
 
@@ -137,16 +184,36 @@ export const useClockDrag = ({
     const currentAngle = getAngleFromCoordinates(e.clientX, e.clientY, rect);
 
     if (activeHand === "minute") {
-      const newMinutes = degreesToMinutes(currentAngle);
-      let updatedHours = hours;
-      if (minutes >= 45 && newMinutes <= 15) { updatedHours = (hours + 1) % 24; }
-      else if (minutes <= 15 && newMinutes >= 45) { updatedHours = (hours - 1 + 24) % 24; }
+      const minuteFloat = currentAngle / 6;
+
+      if (minuteDragTotalRef.current === null || minuteDragPrevRef.current === null) {
+        minuteDragTotalRef.current = hours * 60 + minutes + getShortestMinuteDelta(minuteFloat, minutes);
+      } else {
+        minuteDragTotalRef.current += getShortestMinuteDelta(minuteFloat, minuteDragPrevRef.current);
+      }
+      minuteDragPrevRef.current = minuteFloat;
+
+      const total = minuteDragTotalRef.current;
+      const normalizedTotal = normalizeMinutesOfDay(total);
+
+      const roundedTotal = Math.round(total);
+      const newHours = ((Math.floor(roundedTotal / 60) % 24) + 24) % 24;
+      const newMinutes = ((roundedTotal % 60) + 60) % 60;
 
       if (newMinutes !== minutes) {
-        if (updatedHours !== hours) { clockAudio.playHourTick(); }
+        if (newHours !== hours) { clockAudio.playHourTick(); }
         else { clockAudio.playTick(); }
       }
-      onChangeTime(updatedHours, newMinutes);
+
+      if (newMinutes !== minutes || newHours !== hours) {
+        onChangeTime(newHours, newMinutes);
+      }
+
+      onPreview({
+        hour24: normalizedTotal / 60,
+        minute: normalizedTotal % 60,
+        source: "minuteHand",
+      });
     } else if (activeHand === "hour") {
       let updatedHours = hours;
       if (localHourDeg !== null) {
@@ -166,6 +233,14 @@ export const useClockDrag = ({
       final24Hour = (final24Hour + 24) % 24;
 
       onChangeTime(final24Hour, minutes);
+
+      const halfDayStart = updatedHours >= 12 ? 12 : 0;
+      const base12Continuous = (currentAngle / 30) % 12;
+      onPreview({
+        hour24: (halfDayStart + base12Continuous) % 24,
+        minute: minutes,
+        source: "hourHand",
+      });
     }
   };
 
@@ -178,6 +253,11 @@ export const useClockDrag = ({
       animateHourHandTo(targetHourDeg, localHourDeg);
     } else if (activeHand === "minute") {
       clockAudio.playClick();
+      minuteDragTotalRef.current = null;
+      minuteDragPrevRef.current = null;
+      onPreview(null);
+    } else {
+      onPreview(null);
     }
 
     setActiveHand(null);

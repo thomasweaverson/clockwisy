@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type ClockStyle } from "./constants/clock-variants";
 
 import { useClockSync } from "./hooks/use-clock-sync";
@@ -15,16 +15,43 @@ import { useIsTouchDevice } from "./hooks/use-is-touch-device";
 import { useWindowWidth } from "./hooks/use-window-size";
 import type { Theme } from "./theme/types";
 import { BREAK_POINT } from "./constants/common";
+import type { ClockPreview } from "./utils/clock-math";
+
+const THEME_STORAGE_KEY = "clockwisy-theme";
+
+const getInitialTheme = (): Theme => {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") {
+      return stored;
+    }
+  } catch {
+    // localStorage can be unavailable (private mode / disabled storage)
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+};
 
 export default function App() {
   const { time, isSynchronized, updateTime, toggleSynchronization } = useClockSync();
   const [clockStyle, setClockStyle] = useState<ClockStyle>("roman");
   const [isAmPm, setIsAmPm] = useState(false);
 
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [preview, setPreview] = useState<ClockPreview | null>(null);
   const isTouchDevice = useIsTouchDevice();
   const viewportWidth = useWindowWidth();
   const maxWidthClassName = viewportWidth > BREAK_POINT ? "max-w-xl" : "max-w-sm";
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors; the theme still works for the current session.
+    }
+  }, [theme]);
 
   return (
     <ThemeProvider theme={theme}>
@@ -47,6 +74,8 @@ export default function App() {
             minutes={time.minutes}
             currentStyle={clockStyle}
             onChangeTime={updateTime}
+            preview={preview}
+            onPreview={setPreview}
           />
 
           {isTouchDevice ? (
@@ -56,6 +85,8 @@ export default function App() {
               isWorking={isSynchronized}
               isAmPm={isAmPm}
               onChangeTime={updateTime}
+              preview={preview}
+              onPreview={setPreview}
             />
           ) : (
             <TimeInput
