@@ -10,23 +10,48 @@ interface WheelColumnProps {
   onChange: (value: number, loopDelta: number) => void;
   onStartAnimating: () => boolean;
   onStopAnimating: () => void;
+  onContinuousChange?: (continuousIndex: number) => void;
+  previewValue?: number | null;
+  stepAnimation?: boolean;
   formatLabel?: (value: number) => string; // Новый необязательный проп
 }
 
 const CONTAINER_WIDTH_PX = "100px";
 
+const getShortestDelta = (target: number, base: number, max: number): number => {
+  const half = max / 2;
+  return (((target - base + half) % max) + max) % max - half;
+};
+
 export default function WheelColumn(props: WheelColumnProps) {
-  const { max, formatLabel } = props;
+  const { value, max, formatLabel, previewValue, stepAnimation } = props;
   const { isDark } = useTheme();
 
   // Извлекаем расчеты физики и хандлеры событий
-  const { renderValue, visualOffset, isSnapping, pointerHandlers } = useWheelPhysics(props);
+  const { renderValue, visualOffset, isSnapping, isAnimating, pointerHandlers } = useWheelPhysics(props);
+
+  // Stepped mode: the drum is driven by the committed integer value and only
+  // rolls one slot when that value changes, using the CSS transition below.
+  const isSteppedMode = stepAnimation === true && !isAnimating;
+
+  // External (hand-driven) preview: base the drum on the committed value prop
+  // instead of the local `renderValue` state, otherwise the one-frame lag of
+  // the state sync produces a visible jump every time the committed value ticks.
+  const isExternalPreview = !isSteppedMode && !isAnimating && previewValue !== null && previewValue !== undefined;
+  const useCommittedBase = isSteppedMode || isExternalPreview;
+  const displayValue = useCommittedBase
+    ? (((value % max) + max) % max)
+    : renderValue;
+  const displayOffset = useCommittedBase ? 0 : visualOffset;
+  const externalOffset = isExternalPreview
+    ? -getShortestDelta(previewValue, displayValue, max) * ITEM_HEIGHT
+    : 0;
 
   const visibleRange = Math.floor(VISIBLE_ITEMS / 2);
   const items = [];
 
   for (let offset = -visibleRange; offset <= visibleRange; offset++) {
-    const normalized = (((renderValue + offset) % max) + max) % max;
+    const normalized = (((displayValue + offset) % max) + max) % max;
     items.push({ value: normalized, offset });
   }
 
@@ -68,12 +93,12 @@ export default function WheelColumn(props: WheelColumnProps) {
 
           return (
             <WheelItem
-              key={`${item.value}-${item.offset}`}
+              key={item.value}
               value={item.value}
               label={label} // Твой WheelItem должен выводить label вместо value, если передан
               offsetFromCenter={item.offset}
-              visualOffset={visualOffset}
-              isSnapping={isSnapping}
+              visualOffset={displayOffset + externalOffset}
+              isSnapping={isSteppedMode || (isSnapping && !isExternalPreview)}
             />
           );
         })}

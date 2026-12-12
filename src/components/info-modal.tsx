@@ -10,7 +10,7 @@ interface InfoModalProps {
 
 export default function InfoModal({ isOpen, onClose }: InfoModalProps) {
   const isTouchDevice = useIsTouchDevice();
-  const { themeClasses } = useTheme();
+  const { themeClasses, isDark } = useTheme();
   const { containerBackground, containerBorder, textActive, appText, buttonFocus } = themeClasses;
 
   const { shouldRender, modalRef, closeButtonRef, handleCloseWithSound } = useModalLogic({ isOpen, onClose });
@@ -28,14 +28,26 @@ export default function InfoModal({ isOpen, onClose }: InfoModalProps) {
     ${isOpen ? "animate-scale-up" : "animate-scale-down"}
   `.trim().replace(/\s+/g, " ");
 
+  // Literal class names keep Tailwind able to detect and generate these variants.
+  const closeAccentClasses = isDark
+    ? "hover:text-amber-400 focus-visible:text-amber-400"
+    : "hover:text-indigo-600 focus-visible:text-indigo-600";
+
   const closeButtonClasses = `
     absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-xl bg-transparent cursor-pointer transition-all duration-300 active:scale-90 outline-none
-    ${appText} opacity-60 hover:opacity-100 hover:${textActive} focus-visible:opacity-100 focus-visible:${textActive} focus-visible:ring-2 ${buttonFocus}
+    ${appText} opacity-60 hover:opacity-100 ${closeAccentClasses} focus-visible:opacity-100 focus-visible:ring-2 ${buttonFocus}
   `.trim().replace(/\s+/g, " ");
 
   return createPortal(
     <div className={overlayClasses} onClick={handleCloseWithSound}>
-      <div ref={modalRef} className={cardClasses} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={modalRef}
+        className={cardClasses}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="info-modal-title"
+      >
 
         <button ref={closeButtonRef} type="button" onClick={handleCloseWithSound} className={closeButtonClasses} aria-label="Close help">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -44,7 +56,7 @@ export default function InfoModal({ isOpen, onClose }: InfoModalProps) {
           </svg>
         </button>
 
-        <h2 className="text-xl font-bold tracking-tight pr-8">ClockWisy Guide</h2>
+        <h2 id="info-modal-title" className="text-xl font-bold tracking-tight pr-8">ClockWisy Guide</h2>
 
         <div className={`space-y-3 text-sm font-sans ${appText}`}>
           <ul className="pl-5 space-y-1.5">

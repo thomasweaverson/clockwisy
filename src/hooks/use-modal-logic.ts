@@ -13,9 +13,15 @@ export function useModalLogic({ isOpen, onClose }: UseModalLogicProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  if (isOpen && !shouldRender) {
-    setShouldRender(true);
-  }
+  useEffect(() => {
+    if (!isOpen) { return; }
+
+    // Mount on the next frame so the opening animation can play,
+    // and avoid a synchronous setState inside the effect body.
+    const frameId = requestAnimationFrame(() => setShouldRender(true));
+
+    return () => cancelAnimationFrame(frameId);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {

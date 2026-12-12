@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { clockAudio } from "../utils/clock-audio";
 import ControlButton from "./control-button";
 import InfoModal from "./info-modal";
@@ -10,6 +10,8 @@ export default function InfoToggler() {
     clockAudio.playClick();
     setIsOpen(true);
   };
+
+  const handleClose = useCallback(() => setIsOpen(false), []);
 
   return (
     <>
@@ -34,7 +36,7 @@ export default function InfoToggler() {
         </svg>
       </ControlButton>
 
-      <InfoModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <InfoModal isOpen={isOpen} onClose={handleClose} />
     </>
   );
 }

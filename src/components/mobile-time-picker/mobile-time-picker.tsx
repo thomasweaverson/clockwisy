@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { clockAudio } from "../../utils/clock-audio";
-import type { Hours, Minutes } from "../../utils/clock-math";
+import type { ClockPreview, Hours, Minutes } from "../../utils/clock-math";
 import WheelColumn from "./wheel-column";
 import { useTheme } from "../../theme/use-theme";
 
@@ -12,10 +12,27 @@ interface MobileTimePickerProps {
   isWorking: boolean;
   isAmPm: boolean;
   onChangeTime: (hours: Hours, minutes: Minutes) => void;
+  preview: ClockPreview | null;
+  onPreview: (preview: ClockPreview | null) => void;
 }
+
+type WheelAnchor = {
+  index: number;
+  total: number;
+};
+
+const MINUTES_PER_DAY = 24 * 60;
 
 const getWrappedHours = (currentHours: number, delta: number): Hours => {
   return (((currentHours + delta + 24) % 24) as Hours);
+};
+
+const normalizeTotal = (total: number): number => {
+  return ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+};
+
+const normalizeModulo = (value: number, max: number): number => {
+  return ((value % max) + max) % max;
 };
 
 export default function MobileTimePicker({
@@ -24,9 +41,13 @@ export default function MobileTimePicker({
   isWorking,
   isAmPm,
   onChangeTime,
+  preview,
+  onPreview,
 }: MobileTimePickerProps) {
   const stateRef = useRef({ hours, minutes });
   const activeWheelRef = useRef<WheelType | null>(null);
+  const hoursAnchorRef = useRef<WheelAnchor | null>(null);
+  const minutesAnchorRef = useRef<WheelAnchor | null>(null);
 
   const { themeClasses } = useTheme();
   const { containerBackground, containerBorder, textNeutral } = themeClasses;
@@ -47,6 +68,13 @@ export default function MobileTimePicker({
   const handleStartAnimating = useCallback((wheel: WheelType): boolean => {
     if (activeWheelRef.current === null || activeWheelRef.current === wheel) {
       activeWheelRef.current = wheel;
+
+      if (wheel === "hours") {
+        hoursAnchorRef.current = null;
+      } else {
+        minutesAnchorRef.current = null;
+      }
+
       return true;
     }
     return false;
@@ -54,11 +82,64 @@ export default function MobileTimePicker({
 
   const handleStopAnimating = useCallback(() => {
     activeWheelRef.current = null;
-  }, []);
+    hoursAnchorRef.current = null;
+    minutesAnchorRef.current = null;
+    onPreview(null);
+  }, [onPreview]);
+
+  const handleHoursContinuousChange = useCallback((continuousIndex: number) => {
+    if (hoursAnchorRef.current === null) {
+      const fractionalHours = continuousIndex - Math.round(continuousIndex);
+      hoursAnchorRef.current = {
+        index: continuousIndex,
+        total: stateRef.current.hours * 60 + stateRef.current.minutes + fractionalHours * 60,
+      };
+    }
+
+    const anchor = hoursAnchorRef.current;
+    const total = normalizeTotal(anchor.total + (continuousIndex - anchor.index) * 60);
+
+    onPreview({
+      hour24: total / 60,
+      // Rotating the hours wheel changes hours only: keep the minutes hand and
+      // minutes wheel visually fixed at the current minute value.
+      minute: stateRef.current.minutes,
+      source: "hourWheel",
+    });
+  }, [onPreview]);
+
+  const handleMinutesContinuousChange = useCallback((continuousIndex: number) => {
+    if (minutesAnchorRef.current === null) {
+      const fractionalMinutes = continuousIndex - Math.round(continuousIndex);
+      minutesAnchorRef.current = {
+        index: continuousIndex,
+        total: stateRef.current.hours * 60 + stateRef.current.minutes + fractionalMinutes,
+      };
+    }
+
+    const anchor = minutesAnchorRef.current;
+    const total = normalizeTotal(anchor.total + (continuousIndex - anchor.index));
+
+    onPreview({
+      hour24: total / 60,
+      minute: total % 60,
+      source: "minuteWheel",
+    });
+  }, [onPreview]);
 
   const isPm = hours >= 12;
 
   const displayHoursValue = isAmPm ? (hours % 12) : hours;
+
+  const hoursPreviewValue = preview
+    ? normalizeModulo(preview.hour24, isAmPm ? 12 : 24)
+    : null;
+  const minutesPreviewValue = preview ? normalizeModulo(preview.minute, 60) : null;
+
+  // Minute-hand drags and minute-wheel spins must not make the hours drum creep
+  // fractionally. It stays on the current hour and smoothly rolls one step
+  // only when the hour itself changes (minute 59 <-> 0 crossing).
+  const isMinuteInteraction = preview?.source === "minuteHand" || preview?.source === "minuteWheel";
 
   const formatAmPmHours = (val: number) => {
     const displayHour = val === 0 ? 12 : val;
@@ -106,6 +187,9 @@ export default function MobileTimePicker({
         onStartAnimating={() => handleStartAnimating("hours")}
         onStopAnimating={handleStopAnimating}
         onChange={handleHoursChange}
+        onContinuousChange={handleHoursContinuousChange}
+        previewValue={isMinuteInteraction ? null : hoursPreviewValue}
+        stepAnimation={isMinuteInteraction}
         formatLabel={isAmPm ? formatAmPmHours : undefined}
       />
 
@@ -122,6 +206,8 @@ export default function MobileTimePicker({
         onStartAnimating={() => handleStartAnimating("minutes")}
         onStopAnimating={handleStopAnimating}
         onChange={handleMinutesChange}
+        onContinuousChange={handleMinutesContinuousChange}
+        previewValue={minutesPreviewValue}
       />
 
       {isAmPm && (

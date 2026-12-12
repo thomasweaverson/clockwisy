@@ -39,7 +39,7 @@ Project Link: [clockwisy.vercel.app](https://clockwisy.vercel.app/)
 Follow these steps to get a local copy of the project up and running.
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed (v18 or higher recommended).
+Make sure you have [Node.js](https://nodejs.org/) installed (v20.19 or higher recommended).
 
 ### Installation
 

@@ -21,25 +21,24 @@ export function useClockSync() {
   useEffect(() => {
     if (!isSynchronized) { return; }
 
-    let intervalId: ReturnType<typeof setInterval>;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
-    // Calculate the time until the next minute
-    const now = new Date();
-    const msUntilNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+    // Recursively re-align to the next minute boundary on every tick,
+    // so the clock never accumulates drift (also after tab throttling/sleep).
+    const scheduleNextMinute = () => {
+      const now = new Date();
+      const msUntilNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
 
-    // We start a timeout that will run exactly at 00 seconds of the next minute
-    const timeoutId = setTimeout(() => {
-      setTime(getSystemTime());
-
-      // And immediately inside we start an interval for every 60 seconds
-      intervalId = setInterval(() => {
+      timeoutId = setTimeout(() => {
         setTime(getSystemTime());
-      }, 60000);
-    }, msUntilNextMinute);
+        scheduleNextMinute();
+      }, msUntilNextMinute);
+    };
+
+    scheduleNextMinute();
 
     return () => {
       clearTimeout(timeoutId);
-      if (intervalId) { clearInterval(intervalId); }
     };
   }, [isSynchronized]);
 
@@ -49,14 +48,12 @@ export function useClockSync() {
   }, []);
 
   const toggleSynchronization = useCallback(() => {
-    setIsSynchronized((prev) => {
-      const nextSyncState = !prev;
-      if (nextSyncState) {
-        setTime(getSystemTime());
-      }
-      return nextSyncState;
-    });
-  }, []);
+    if (!isSynchronized) {
+      setTime(getSystemTime());
+    }
+
+    setIsSynchronized(!isSynchronized);
+  }, [isSynchronized]);
 
   return {
     time,
