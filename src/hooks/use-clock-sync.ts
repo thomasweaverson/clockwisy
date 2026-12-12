@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { type Hours, type Minutes } from "../utils/clock-math";
 
-interface ClockTime {
+export type ClockTime = {
   hours: Hours;
   minutes: Minutes;
-}
+};
 
-const getSystemTime = (): ClockTime => {
+export const getSystemTime = (): ClockTime => {
   const now = new Date();
   return {
     hours: now.getHours() as Hours,
@@ -47,18 +47,20 @@ export function useClockSync() {
     setTime({ hours: newHours, minutes: newMinutes });
   }, []);
 
-  const toggleSynchronization = useCallback(() => {
-    if (!isSynchronized) {
-      setTime(getSystemTime());
-    }
+  const synchronizeAt = useCallback((target: ClockTime) => {
+    setTime(target);
+    setIsSynchronized(true);
+  }, []);
 
-    setIsSynchronized(!isSynchronized);
-  }, [isSynchronized]);
+  const disableSynchronization = useCallback(() => {
+    setIsSynchronized(false);
+  }, []);
 
   return {
     time,
     isSynchronized,
     updateTime,
-    toggleSynchronization,
+    synchronizeAt,
+    disableSynchronization,
   };
 }

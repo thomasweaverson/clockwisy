@@ -140,6 +140,11 @@ export default function MobileTimePicker({
   // fractionally. It stays on the current hour and smoothly rolls one step
   // only when the hour itself changes (minute 59 <-> 0 crossing).
   const isMinuteInteraction = preview?.source === "minuteHand" || preview?.source === "minuteWheel";
+  const isSyncPreview = preview?.source === "sync";
+  const hourScrollValue = isSyncPreview && preview.hourDrum !== undefined
+    ? preview.hourDrum
+    : null;
+  const minuteScrollValue = isSyncPreview ? preview.minute : null;
 
   const formatAmPmHours = (val: number) => {
     const displayHour = val === 0 ? 12 : val;
@@ -190,6 +195,7 @@ export default function MobileTimePicker({
         onContinuousChange={handleHoursContinuousChange}
         previewValue={isMinuteInteraction ? null : hoursPreviewValue}
         stepAnimation={isMinuteInteraction}
+        scrollValue={hourScrollValue}
         formatLabel={isAmPm ? formatAmPmHours : undefined}
       />
 
@@ -208,6 +214,7 @@ export default function MobileTimePicker({
         onChange={handleMinutesChange}
         onContinuousChange={handleMinutesContinuousChange}
         previewValue={minutesPreviewValue}
+        scrollValue={minuteScrollValue}
       />
 
       {isAmPm && (

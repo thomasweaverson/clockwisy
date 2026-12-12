@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type ClockStyle } from "./constants/clock-variants";
 
-import { useClockSync } from "./hooks/use-clock-sync";
+import { useClockSync, type ClockTime } from "./hooks/use-clock-sync";
+import { useSyncAnimation } from "./hooks/use-sync-animation";
 import { ThemeProvider } from "./theme/theme-provider";
 
 import AnalogClock from "./components/analog-clock";
@@ -16,24 +17,14 @@ import { useWindowWidth } from "./hooks/use-window-size";
 import type { Theme } from "./theme/types";
 import { BREAK_POINT } from "./constants/common";
 import type { ClockPreview } from "./utils/clock-math";
+import { readStoredTheme, writeStoredTheme } from "./utils/theme-storage";
 
-const THEME_STORAGE_KEY = "clockwisy-theme";
-
-const getInitialTheme = (): Theme => {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
-      return stored;
-    }
-  } catch {
-    // localStorage can be unavailable (private mode / disabled storage)
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
+const getInitialTheme = (): Theme =>
+  readStoredTheme() ??
+  (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 export default function App() {
-  const { time, isSynchronized, updateTime, toggleSynchronization } = useClockSync();
+  const { time, isSynchronized, updateTime, synchronizeAt, disableSynchronization } = useClockSync();
   const [clockStyle, setClockStyle] = useState<ClockStyle>("roman");
   const [isAmPm, setIsAmPm] = useState(false);
 
@@ -43,14 +34,49 @@ export default function App() {
   const viewportWidth = useWindowWidth();
   const maxWidthClassName = viewportWidth > BREAK_POINT ? "max-w-xl" : "max-w-sm";
 
+  const handleSyncComplete = useCallback((target: ClockTime) => {
+    synchronizeAt(target);
+  }, [synchronizeAt]);
+
+  const { startSyncAnimation, cancelSyncAnimation, isSyncing } = useSyncAnimation({
+    onPreview: setPreview,
+    onComplete: handleSyncComplete,
+  });
+
+  const handlePreview = useCallback((next: ClockPreview | null) => {
+    if (next && next.source !== "sync") {
+      cancelSyncAnimation();
+    }
+
+    setPreview(next);
+  }, [cancelSyncAnimation]);
+
+  const handleToggleSynchronization = useCallback(() => {
+    if (isSynchronized) {
+      disableSynchronization();
+      return;
+    }
+
+    if (isSyncing) {
+      cancelSyncAnimation();
+      return;
+    }
+
+    startSyncAnimation({ hours: time.hours, minutes: time.minutes }, isAmPm);
+  }, [
+    isSynchronized,
+    isSyncing,
+    disableSynchronization,
+    cancelSyncAnimation,
+    startSyncAnimation,
+    time.hours,
+    time.minutes,
+    isAmPm,
+  ]);
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage errors; the theme still works for the current session.
-    }
+    writeStoredTheme(theme);
   }, [theme]);
 
   return (
@@ -61,7 +87,7 @@ export default function App() {
         <main className={`flex ${maxWidthClassName} flex-col items-center gap-1`}>
           <ControlPanel
             isSynchronized={isSynchronized}
-            onToggleSynchronized={toggleSynchronization}
+            onToggleSynchronized={handleToggleSynchronization}
             currentStyle={clockStyle}
             onStyleChange={setClockStyle}
             isAmPm={isAmPm}
@@ -75,7 +101,7 @@ export default function App() {
             currentStyle={clockStyle}
             onChangeTime={updateTime}
             preview={preview}
-            onPreview={setPreview}
+            onPreview={handlePreview}
           />
 
           {isTouchDevice ? (
@@ -86,7 +112,7 @@ export default function App() {
               isAmPm={isAmPm}
               onChangeTime={updateTime}
               preview={preview}
-              onPreview={setPreview}
+              onPreview={handlePreview}
             />
           ) : (
             <TimeInput
