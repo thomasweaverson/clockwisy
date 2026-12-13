@@ -1,1 +1,396 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><circle cx="28.15" cy="35.8" r="17.8" fill="#fffdd0" stroke="#111625" stroke-linejoin="round" stroke-width="2.78"/><path stroke="#111625" stroke-linecap="round" stroke-width="2.23" d="M43.17 35.8h-2.23M28.15 50.82V48.6M13.12 35.8h2.23"/><path stroke="#111625" stroke-linecap="round" stroke-width="2.78" d="m28.15 35.8-7.79-6.68"/><path stroke="#111625" stroke-linecap="round" stroke-width="2.23" d="m28.15 35.8 10.01-10.01"/><circle cx="28.15" cy="35.8" r="2.23" fill="#111625" style="stroke-width:1.11273"/><ellipse cx="28.11" cy="35.81" fill="gold" rx=".8" ry=".83" style="stroke-width:1.09222"/><path fill="indigo" stroke="#111625" stroke-linejoin="round" stroke-width="2.5" d="M16 20.9c2.1-8.62 7.38-17.24 17.94-19.82-1.06 3.45 1.05 7.75 5.27 12.06-2.1 3.45-1.05 6.03 0 7.76z" style="stroke-width:.953669;stroke-dasharray:none"/><path fill="gold" d="m29.72 9.7-1.59.86.53 1.72-2.11-.86-2.11.86.53-1.72-1.59-.86h2.11l1.06-1.73L27.6 9.7zM34.78 15.9l-1.05.69.42 1.03-1.27-.6-1.26.6.42-1.03-1.06-.69h1.37l.53-1.03.53 1.03z"/><path fill="indigo" stroke="#111625" stroke-linejoin="round" stroke-width="2.24" d="M.64 21.28c8.18-2.67 46.37-2.67 54.56 0-8.19 2.14-46.38 2.14-54.56 0z" style="stroke-width:.95176;stroke-dasharray:none"/></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg33"
+   sodipodi:docname="wizard-clock-icon.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview33"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.79589844"
+     inkscape:cx="511.37178"
+     inkscape:cy="512"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="1912"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg33" />
+  <title
+     id="title">Wizard clock app icon</title>
+  <desc
+     id="desc">A soft pastel gradient square with a lavender-rimmed cream clock set to 10:10 and a sage wizard hat with a golden band and star.</desc>
+  <defs
+     id="defs19">
+    <linearGradient
+       id="bg"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#c5a1ff"
+         id="stop1" />
+      <stop
+         offset=".48"
+         stop-color="#f4b8dc"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#ffe4ae"
+         id="stop3" />
+    </linearGradient>
+    <radialGradient
+       id="bgGlow"
+       cx=".2"
+       cy=".12"
+       r=".95">
+      <stop
+         offset="0"
+         stop-color="#eee2ff"
+         stop-opacity=".55"
+         id="stop4" />
+      <stop
+         offset="1"
+         stop-color="#fff0d6"
+         stop-opacity="0"
+         id="stop5" />
+    </radialGradient>
+    <linearGradient
+       id="rim"
+       x1=".1"
+       y1="0"
+       x2=".85"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#b99be9"
+         id="stop6" />
+      <stop
+         offset=".45"
+         stop-color="#9272c8"
+         id="stop7" />
+      <stop
+         offset="1"
+         stop-color="#624783"
+         id="stop8" />
+    </linearGradient>
+    <linearGradient
+       id="face"
+       x1=".2"
+       y1="0"
+       x2=".8"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#fffaf4"
+         id="stop9" />
+      <stop
+         offset="1"
+         stop-color="#f7eee7"
+         id="stop10" />
+    </linearGradient>
+    <linearGradient
+       id="hand"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#49335f"
+         id="stop11" />
+      <stop
+         offset="1"
+         stop-color="#281c3c"
+         id="stop12" />
+    </linearGradient>
+    <linearGradient
+       id="hat"
+       x1=".1"
+       y1="0"
+       x2=".9"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#a8b88b"
+         id="stop13" />
+      <stop
+         offset=".48"
+         stop-color="#71866a"
+         id="stop14" />
+      <stop
+         offset="1"
+         stop-color="#405b4d"
+         id="stop15" />
+    </linearGradient>
+    <linearGradient
+       id="band"
+       x1="188.77419"
+       y1="506.95273"
+       x2="188.77419"
+       y2="713.40801"
+       gradientTransform="matrix(1.5035476,0,0,0.37961342,113.03808,8.4087571)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#ffdc79"
+         id="stop16" />
+      <stop
+         offset="1"
+         stop-color="#eaa83c"
+         id="stop17" />
+    </linearGradient>
+    <filter
+       id="shadow"
+       x="-0.072948328"
+       y="-0.072948328"
+       width="1.1458967"
+       height="1.1793313">
+      <feGaussianBlur
+         in="SourceAlpha"
+         stdDeviation="20"
+         id="feGaussianBlur17" />
+      <feOffset
+         dy="22"
+         id="feOffset17" />
+      <feColorMatrix
+         type="matrix"
+         values="0 0 0 0 0.30  0 0 0 0 0.20  0 0 0 0 0.30  0 0 0 .28 0"
+         id="feColorMatrix17" />
+      <feMerge
+         id="feMerge18">
+        <feMergeNode
+           id="feMergeNode17" />
+        <feMergeNode
+           in="SourceGraphic"
+           id="feMergeNode18" />
+      </feMerge>
+    </filter>
+    <filter
+       id="softShadow"
+       x="-0.027826087"
+       y="-0.17777778"
+       width="1.0556522"
+       height="1.3555556">
+      <feGaussianBlur
+         stdDeviation="8"
+         id="feGaussianBlur18" />
+    </filter>
+    <filter
+       id="smallShadow"
+       x="-0.091803279"
+       y="-0.29217391"
+       width="1.1713115"
+       height="1.5843478">
+      <feGaussianBlur
+         stdDeviation="4"
+         id="feGaussianBlur19" />
+    </filter>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#hat"
+       id="linearGradient33"
+       x1="168.21159"
+       y1="489.33386"
+       x2="464.64817"
+       y2="859.8796"
+       gradientTransform="matrix(1.9411206,0,0,0.57487523,-92.33141,-43.344979)"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#hat"
+       id="linearGradient1"
+       x1="321.78057"
+       y1="80.287115"
+       x2="628.93449"
+       y2="464.22952"
+       gradientTransform="matrix(1.3673918,0,0,0.73131928,-47.744785,11.307975)"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <!-- Rounded pastel app tile -->
+  <rect
+     x="14"
+     y="14"
+     width="996"
+     height="996"
+     rx="250"
+     fill="url(#bg)"
+     id="rect19" />
+  <rect
+     x="14"
+     y="14"
+     width="996"
+     height="996"
+     rx="250"
+     fill="url(#bgGlow)"
+     id="rect20" />
+  <!-- Clock body and soft cast shadow -->
+  <ellipse
+     cx="506"
+     cy="820"
+     rx="345"
+     ry="54"
+     fill="#795a77"
+     opacity=".18"
+     filter="url(#softShadow)"
+     id="ellipse20" />
+  <g
+     filter="url(#shadow)"
+     id="g22">
+    <circle
+       cx="500"
+       cy="572"
+       r="329"
+       fill="url(#rim)"
+       id="circle20" />
+    <circle
+       cx="500"
+       cy="572"
+       r="294"
+       fill="url(#face)"
+       id="circle21" />
+    <circle
+       cx="500"
+       cy="572"
+       r="313"
+       fill="none"
+       stroke="#d1b9f1"
+       stroke-width="8"
+       opacity=".42"
+       id="circle22" />
+  </g>
+  <!-- Clock hands: hour hand to 10, minute hand to 2 -->
+  <g
+     filter="url(#smallShadow)"
+     opacity=".28"
+     transform="translate(0 8)"
+     id="g23">
+    <path
+       d="M500 572 L342 457"
+       fill="none"
+       stroke="#241934"
+       stroke-width="48"
+       stroke-linecap="round"
+       id="path22" />
+    <path
+       d="M500 572 L708 457"
+       fill="none"
+       stroke="#241934"
+       stroke-width="39"
+       stroke-linecap="round"
+       id="path23" />
+  </g>
+  <path
+     d="M500 572 L342 457"
+     fill="none"
+     stroke="url(#hand)"
+     stroke-width="48"
+     stroke-linecap="round"
+     id="path24" />
+  <path
+     d="M500 572 L708 457"
+     fill="none"
+     stroke="url(#hand)"
+     stroke-width="39"
+     stroke-linecap="round"
+     id="path25" />
+  <circle
+     cx="500"
+     cy="572"
+     r="38"
+     fill="#39264f"
+     id="circle25" />
+  <circle
+     cx="500"
+     cy="568"
+     r="33"
+     fill="#5a4278"
+     opacity=".8"
+     id="circle26" />
+  <!-- Wizard hat crown -->
+  <path
+     d="m 342.25521,348.30798 c 42,-86 96,-179 184,-248 57,-45.000005 129,-34.000005 167,22 29,42 50,79 99,79 25,0 49,-9 70,-20 -9,34 -37,57 -78,62 -39,6 -75,-14 -105,-33 19,51 27,97 31,138 z"
+     fill="url(#hat)"
+     stroke="#4d6654"
+     stroke-width="5"
+     stroke-linejoin="round"
+     id="path26"
+     style="fill:url(#linearGradient1)" />
+  <path
+     d="m 541.92573,101.30798 c 59.58784,-29.000005 130.85958,-23.000005 167.07964,17 31.54651,36 35.16343,29.43436 42.17377,75.43436 -57.25107,-33 -176.06777,-112.539886 -214.93619,-11.8454 -60.75624,13 -124.46561,68.53865 -166.52762,116.53865 30.37812,-88 123.13806,-150.12761 172.2104,-197.12761 z"
+     fill="#c0c99b"
+     opacity="0.18"
+     id="path27"
+     style="stroke-width:1.08092"
+     sodipodi:nodetypes="cccccc" />
+  <!-- Hat brim, softly overlapping clock -->
+  <path
+     d="m 191.56853,286.11941 c 74.887,-45.92534 185.54091,-53.91235 297.31254,-36.93994 120.71337,17.97078 249.25074,57.90586 334.19718,102.83282 46.94409,24.95942 65.94526,53.91235 49.17952,77.8734 -17.88346,25.9578 -68.1807,20.96591 -124.06651,3.9935 -100.59447,-28.95293 -194.48264,-30.94968 -286.13538,-23.96104 -102.8299,7.98701 -193.36492,-2.99513 -255.95703,-32.94644 -46.94409,-22.96267 -54.7681,-63.89612 -14.53032,-90.8523 z"
+     fill="url(#hat)"
+     stroke="#526a58"
+     stroke-width="6.33818"
+     stroke-linejoin="round"
+     id="path28"
+     style="fill:url(#linearGradient33)" />
+  <path
+     d="M 205.17747,276.18194 C 310.96003,236.90325 409.02927,246.48341 497.1814,259.89565 628.3077,280.014 773.25485,325.63764 853.69367,373.53849"
+     fill="none"
+     stroke="#c2cea0"
+     stroke-width="13.3568"
+     stroke-linecap="round"
+     opacity="0.22"
+     id="path29"
+     sodipodi:nodetypes="ccc" />
+  <!-- Golden hat band -->
+  <path
+     d="m 417.98032,209.15084 c 75.06269,-17.5193 173.6687,5.75575 276.7937,32.11874 l 19.74174,64.14028 C 629.28832,276.21101 512.61757,243.41091 398.43273,240.5396 Z"
+     fill="url(#band)"
+     stroke="#d99a37"
+     stroke-width="3.02195"
+     stroke-linejoin="round"
+     id="path30"
+     style="fill:url(#band)"
+     sodipodi:nodetypes="ccccc" />
+  <path
+     d="m 420.37539,210.83744 c 87.5667,-14.23151 192.81514,5.33681 276.17195,38.24715"
+     fill="none"
+     stroke="#fff0a8"
+     stroke-width="6.05782"
+     stroke-linecap="round"
+     opacity="0.55"
+     id="path31" />
+  <!-- Small golden star -->
+  <path
+     d="m 568.76687,104.99877 12,27.00001 29,4 -22,20 6,29 -25,-15 -25,15 6,-29 -22,-20 29,-4 z"
+     fill="#f7bd4f"
+     stroke="#e8a43c"
+     stroke-width="4"
+     stroke-linejoin="round"
+     id="path32" />
+  <path
+     d="m 570.02331,113.25522 8,22 22,4"
+     fill="none"
+     stroke="#ffe59a"
+     stroke-width="4"
+     stroke-linecap="round"
+     opacity="0.8"
+     id="path33" />
+</svg>
